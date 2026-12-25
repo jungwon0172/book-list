@@ -1,607 +1,261 @@
-// ===== 책장 :: 공통 로직 (localStorage 기반, 백엔드 없음) =====
+// ===== 책장 :: 공통 로직 (기록은 이 브라우저에만 저장) =====
+// 저장 이름(bookshelf.*)과 책 형식은 바꾸지 마세요. 바꾸면 이용자의 기존 기록이 사라집니다.
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
 
 const STATUS = {
   reading: { label:'읽는 중', class:'reading' },
-  done: { label:'완료', class:'done' },
-  want: { label:'읽고 싶음', class:'want' },
+  done:    { label:'완료', class:'done' },
+  want:    { label:'읽고 싶음', class:'want' },
+  stopped: { label:'그만 읽음', class:'stopped' },
 };
+const GENRES = ['소설','에세이·시','인문·역사','사회·경제','과학·기술','자기계발','예술·취미','만화','어린이·청소년','기타'];
+const STOP_REASONS = ['지금 내 관심사가 아니에요','너무 어려워요','생각보다 재미가 없어요','시간이 부족해요','다음에 다시 읽을래요'];
 
-const LS_KEYS = { settings:'bookshelf.settings', books:'bookshelf.books', friends:'bookshelf.friends', myid:'bookshelf.myid', theme:'bookshelf.theme' };
+const K = { settings:'bookshelf.settings', books:'bookshelf.books', friends:'bookshelf.friends', myid:'bookshelf.myid',
+  theme:'bookshelf.theme', log:'bookshelf.log', deleted:'bookshelf.deleted', timer:'bookshelf.timer', backup:'bookshelf.backupAt' };
 
-function loadSettings(){
-  try{
-    const raw = localStorage.getItem(LS_KEYS.settings);
-    return raw ? JSON.parse(raw) : { nickname:'', yearGoal:50 };
-  }catch(e){ return { nickname:'', yearGoal:50 }; }
-}
-function saveSettings(s){ try{ localStorage.setItem(LS_KEYS.settings, JSON.stringify(s)); }catch(e){} }
-function loadBooks(){
-  try{ const raw = localStorage.getItem(LS_KEYS.books); return raw ? JSON.parse(raw) : []; }
-  catch(e){ return []; }
-}
-function saveBooks(books){ try{ localStorage.setItem(LS_KEYS.books, JSON.stringify(books)); }catch(e){} }
-function loadFriends(){
-  try{
-    const raw = localStorage.getItem(LS_KEYS.friends);
-    let friends = raw ? JSON.parse(raw) : [];
-    // 예전 버전에서 저장된, id가 없는 친구 항목을 자동 보정 (삭제 버튼이 매칭 못 하던 문제 수정)
-    let changed = false;
-    friends = friends.map((f, i)=>{
-      if(!f.id){
-        changed = true;
-        return { ...f, id: 'legacy' + i + '_' + Math.random().toString(36).slice(2,8) };
-      }
-      return f;
-    });
-    if(changed) saveFriends(friends);
-    return friends;
-  }catch(e){ return []; }
-}
-function saveFriends(friends){ try{ localStorage.setItem(LS_KEYS.friends, JSON.stringify(friends)); }catch(e){} }
+// 예시 책장은 이 탭의 임시 공간(sessionStorage)만 쓰므로 진짜 기록과 섞이지 않음
+const DEMO = (()=>{ try{ return sessionStorage.getItem('bookshelf.demo')==='1'; }catch(e){ return false; } })();
+const DB = (()=>{ try{ return DEMO ? sessionStorage : localStorage; }catch(e){ return null; } })();
+function getRaw(k){ try{ return DB.getItem(k); }catch(e){ return null; } }
+function getJSON(k, fallback){ try{ const v = JSON.parse(getRaw(k)); return v==null ? fallback : v; }catch(e){ return fallback; } }
+function put(k, v){ try{ DB.setItem(k, typeof v==='string' ? v : JSON.stringify(v)); return true; }catch(e){ return false; } }
 
-// 나를 구분하는 고유 ID (닉네임이 겹치거나 비어 있어도 항상 나를 구분하기 위함)
-function getMyId(){
-  let id = localStorage.getItem(LS_KEYS.myid);
-  if(!id){
-    id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-    localStorage.setItem(LS_KEYS.myid, id);
+// ----- 날짜 -----
+const pad2 = n => String(n).padStart(2,'0');
+const ymd = (y,m,d) => y+'-'+pad2(m+1)+'-'+pad2(d);
+function dstr(d){ return ymd(d.getFullYear(), d.getMonth(), d.getDate()); }
+const todayStr = () => dstr(new Date());
+function addDays(s, n){ const [y,m,d]=s.split('-').map(Number); return dstr(new Date(y, m-1, d+n)); }
+function diffDays(a, b){ const f=s=>{ const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1,d)/864e5; }; return Math.round(f(b)-f(a)); }
+const isDate = s => typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const THIS_YEAR = () => new Date().getFullYear();
+
+// ----- 외부에서 온 값(친구 링크, 동기화 코드, 백업 파일)은 반드시 아래 정리 함수를 거침 -----
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
+const str = (v, n) => typeof v==='string' ? v.slice(0, n) : '';
+const eul = w => { const c=String(w).trim().slice(-1).charCodeAt(0)-0xAC00; return c>=0&&c<11172 ? (c%28?'을':'를') : '을(를)'; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const cleanId = v => String(v==null?'':v).replace(/[^\w.\-]/g,'').slice(0,60);
+function normBook(b){
+  if(!b || typeof b!=='object') return null;
+  const title = str(b.title, 200).trim(); if(!title) return null;
+  const o = { id: cleanId(b.id) || newId(), title, author: str(b.author,120), status: Object.hasOwn(STATUS, b.status) ? b.status : 'want',
+    startDate: isDate(b.startDate)?b.startDate:'', endDate: isDate(b.endDate)?b.endDate:(isDate(b.date)?b.date:''),
+    rating: int(b.rating,0,5), review: str(b.review,2000), updatedAt: int(b.updatedAt,0,9e15) };
+  if(b.pages) o.pages = int(b.pages,0,20000);
+  if(b.page) o.page = int(b.page,0,o.pages||20000);
+  if(GENRES.includes(b.genre)) o.genre = b.genre;
+  if(Array.isArray(b.tags)) o.tags = b.tags.map(t=>str(t,20).trim()).filter(Boolean).slice(0,10);
+  if(isDate(b.due)) o.due = b.due;
+  if(Array.isArray(b.quotes)) o.quotes = b.quotes.filter(q=>q && str(q.t,1000).trim()).map(q=>({ t:str(q.t,1000).trim(), p:int(q.p,0,20000)||'' })).slice(0,100);
+  ['q1','q2','q3'].forEach(q=>{ if(str(b[q],1000)) o[q]=str(b[q],1000); });
+  if(str(b.stopReason,200)) o.stopReason = str(b.stopReason,200);
+  if(b.doneYear) o.doneYear = int(b.doneYear,1900,2200);
+  // 날짜 없이 완료한 책: 처음 기록한 해의 책장에만 꽂음 (예전에는 매년 다시 세어졌음)
+  if(o.status==='done' && !o.endDate && !o.doneYear) o.doneYear = o.updatedAt ? new Date(o.updatedAt).getFullYear() : THIS_YEAR();
+  return o;
+}
+function normFriend(f){
+  if(!f || typeof f!=='object' || !f.id) return null;
+  return { id: cleanId(f.id)||newId(), n: str(f.n,14)||'친구', g: int(f.g,1,9999), c: int(f.c,0,9999), t: int(f.t,0,9e15) };
+}
+function normLog(l){
+  const o={}; if(!l || typeof l!=='object') return o;
+  Object.keys(l).forEach(d=>{ if(isDate(d) && l[d]) o[d]={ r:l[d].r?1:0, m:int(l[d].m,0,1440), t:int(l[d].t,0,9e15) }; });
+  return o;
+}
+function normDeleted(x){ const o={}; if(x && typeof x==='object') Object.keys(x).forEach(k=>{ const id=cleanId(k); if(id) o[id]=int(x[k],0,9e15); }); return o; }
+function normSettings(s){
+  s = s && typeof s==='object' ? s : {};
+  const goals={}; if(s.goals && typeof s.goals==='object') Object.keys(s.goals).forEach(y=>{ if(/^\d{4}$/.test(y)) goals[y]=int(s.goals[y],1,9999); });
+  const o = { nickname: str(s.nickname,14), yearGoal: s.yearGoal ? int(s.yearGoal,1,9999) : (getRaw(K.books) ? 50 : 12), goals };
+  if(s.look && typeof s.look==='object') o.look = { wood: str(s.look.wood,10), deco: str(s.look.deco,10) };
+  return o;
+}
+
+// ----- 상태 -----
+let state = { filter:'all', genre:'', tag:'', q:'', sort:'recent', viewYear: THIS_YEAR() };
+function loadAll(){
+  state.settings = normSettings(getJSON(K.settings, {}));
+  const raw = getJSON(K.books, []);
+  state.books = (Array.isArray(raw)?raw:[]).map(normBook).filter(Boolean);
+  state.log = normLog(getJSON(K.log, {}));
+  state.deleted = normDeleted(getJSON(K.deleted, {}));
+  // 해마다 목표를 따로 보관: 예전 버전의 목표 하나를 기록이 있는 해에 나눠 적어 둠
+  const g = state.settings.goals; const had = !!getRaw(K.settings);
+  if(had && !Object.keys(g).length){
+    const last = state.books.reduce((m,b)=> Math.max(m, bookYear(b)||0, b.updatedAt?new Date(b.updatedAt).getFullYear():0), 0);
+    g[last && last<THIS_YEAR() ? last : THIS_YEAR()] = state.settings.yearGoal;
+    put(K.settings, state.settings);
   }
-  return id;
+  let id = cleanId(getRaw(K.myid)); if(!id){ id='u'+newId(); put(K.myid, id); }
+  state.myId = id;
+}
+function bookYear(b){ return b.status!=='done' ? 0 : b.endDate ? +b.endDate.slice(0,4) : (b.doneYear||0); }
+const doneIn = y => state.books.filter(b=> bookYear(b)===y).sort((a,b)=> (a.endDate||'')<(b.endDate||'')?-1:1);
+function goalFor(y){
+  const g = state.settings.goals; if(g[y]) return g[y];
+  const prev = Object.keys(g).map(Number).filter(n=>n<y).sort((a,b)=>b-a)[0];
+  return prev ? g[prev] : state.settings.yearGoal;
+}
+const FAIL = '저장하지 못했어요. 브라우저 저장 공간이 가득 찼거나 시크릿 모드일 수 있어요';
+function commitBooks(next){ if(!put(K.books, next)){ toast(FAIL); return false; } state.books = next; return true; }
+function commitSettings(patch){ const n = normSettings({ ...state.settings, ...patch }); if(!put(K.settings, n)){ toast(FAIL); return false; } state.settings = n; return true; }
+function setGoal(y, v){
+  const goals = { ...state.settings.goals };
+  // 다른 해의 목표가 함께 바뀌지 않도록 기록이 있는 해의 목표를 먼저 고정
+  state.books.forEach(b=>{ const by=bookYear(b); if(by && !goals[by]) goals[by]=goalFor(by); });
+  goals[y]=v; const patch={ goals }; if(y===THIS_YEAR()) patch.yearGoal=v;
+  return commitSettings(patch);
+}
+function setLog(d, patch){ const cur = state.log[d]||{r:0,m:0}; const n={ ...state.log, [d]:{ ...cur, ...patch, t:Date.now() } }; if(!put(K.log,n)){ toast(FAIL); return false; } state.log=n; return true; }
+function saveBook(b){ const nb = normBook({ ...b, updatedAt: Date.now() }); if(!nb) return false;
+  const i = state.books.findIndex(x=>x.id===nb.id);
+  return commitBooks(i<0 ? [...state.books, nb] : state.books.map(x=> x.id===nb.id?nb:x)); }
+function removeBook(id){
+  const b = state.books.find(x=>x.id===id); if(!b) return;
+  const del = { ...state.deleted, [id]: Date.now() };
+  if(!commitBooks(state.books.filter(x=>x.id!==id))) return;
+  if(put(K.deleted, del)) state.deleted = del;
+  renderAll();
+  toast(`「${b.title}」${eul(b.title)} 지웠어요`, { label:'되돌리기', fn(){ const d={...state.deleted}; delete d[id]; if(put(K.deleted,d)) state.deleted=d; commitBooks([...state.books, { ...b, updatedAt: Date.now() }]); renderAll(); } });
 }
 
-let state = {
-  settings: loadSettings(),
-  books: loadBooks(),
-  year: new Date().getFullYear(),
-  filter: 'all',
-  myId: getMyId(),
-};
-
-function toast(msg){
+// ----- 알림 -----
+function toast(msg, action){
   let t = $('#toast');
-  if(!t){ t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
   t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toast._h);
-  toast._h = setTimeout(()=> t.classList.remove('show'), 2200);
+  if(action){ const b=document.createElement('button'); b.type='button'; b.textContent=action.label; b.onclick=()=>{ t.classList.remove('show'); action.fn(); }; t.appendChild(b); }
+  t.classList.add('show'); clearTimeout(toast.h);
+  toast.h = setTimeout(()=> t.classList.remove('show'), action?6500:2800);
+}
+async function copyText(text, input){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  try{ input.select(); return document.execCommand('copy'); }catch(e){ return false; }
 }
 
-function sameYear(book){
-  const d = book.endDate || book.date;
-  if(!d) return true;
-  return new Date(d).getFullYear() === state.year;
-}
-function escapeHtml(s){
-  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function seededRand(seed){ const x = Math.sin(seed*999)*10000; return x - Math.floor(x); }
-function fmtRange(b){
-  const s = b.startDate, e = b.endDate || b.date;
-  if(s && e) return s + ' ~ ' + e;
-  if(e) return e;
-  if(s) return s + ' ~';
-  return '';
-}
-
-// ===== 테마 (라이트 / 다크) =====
-function applyTheme(theme){
-  document.documentElement.setAttribute('data-theme', theme);
-  const btn = $('#themeToggle');
-  if(btn) btn.innerHTML = theme==='light' ? '🌙 다크 모드' : '☀️ 라이트 모드';
-}
+// ----- 밝기: 고른 적이 없으면 기기 설정을 따름 -----
 function initTheme(){
-  const saved = localStorage.getItem(LS_KEYS.theme) || 'dark';
-  applyTheme(saved);
-  const btn = $('#themeToggle');
-  if(!btn) return;
-  btn.addEventListener('click', ()=>{
-    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    const next = cur === 'light' ? 'dark' : 'light';
-    localStorage.setItem(LS_KEYS.theme, next);
-    applyTheme(next);
-  });
+  const btn = $('#themeToggle'); if(!btn) return;
+  const cur = () => document.documentElement.getAttribute('data-theme')==='light' ? 'light' : 'dark';
+  const paint = () => { btn.textContent = cur()==='light' ? '🌙' : '☀️'; btn.setAttribute('aria-label', cur()==='light'?'어두운 화면으로 바꾸기':'밝은 화면으로 바꾸기'); btn.title=btn.getAttribute('aria-label'); };
+  paint();
+  btn.onclick = ()=>{ const n = cur()==='light'?'dark':'light'; document.documentElement.setAttribute('data-theme', n); try{ localStorage.setItem(K.theme, n); }catch(e){} paint(); };
 }
 
-// ===== 쿠키 동의 배너 =====
-function initCookieBanner(){
-  if(localStorage.getItem('bookshelf.cookieConsent')) return;
-  const el = document.createElement('div');
-  el.className = 'cookie-banner';
-  el.innerHTML = `
-    <p>이 사이트는 서비스 개선과 광고 게재를 위해 쿠키를 사용합니다. 자세한 내용은
-    <a href="/privacy.html">개인정보처리방침</a>에서 확인하세요.</p>
-    <div class="actions"><button class="btn small" id="cookieAccept">동의</button></div>`;
+// ----- 쿠키 선택: 동의하기 전과 거부한 경우에는 맞춤형 광고를 요청하지 않음 -----
+function initConsent(force){
+  let v=null; try{ v=localStorage.getItem('bookshelf.cookieConsent'); }catch(e){}
+  if(v!==null && !force) return;
+  $('.cookie-banner')?.remove();
+  const el=document.createElement('div'); el.className='cookie-banner'; el.setAttribute('role','region'); el.setAttribute('aria-label','쿠키 선택');
+  el.innerHTML = `<p>광고 쿠키를 써도 될까요? 거부해도 모든 기능을 똑같이 쓸 수 있고, 맞춤형이 아닌 광고만 요청해요. <a href="/privacy.html#cookie">자세히</a></p>
+    <div class="actions"><button class="btn ghost small" data-c="0">거부</button><button class="btn small" data-c="1">동의</button></div>`;
   document.body.appendChild(el);
-  $('#cookieAccept').addEventListener('click', ()=>{
-    localStorage.setItem('bookshelf.cookieConsent', '1');
-    el.remove();
-  });
+  $$('[data-c]',el).forEach(b=> b.onclick=()=>{ try{ localStorage.setItem('bookshelf.cookieConsent', b.dataset.c); }catch(e){} 
+    (window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds = b.dataset.c==='1'?0:1; el.remove(); if(force) toast('선택을 저장했어요'); });
 }
 
-// ===== 책장(선반) 시각화 — index.html =====
-function renderShelf(){
-  const shelf = $('#shelf');
-  if(!shelf) return;
-  const done = state.books.filter(b=>b.status==='done' && sameYear(b));
-  const countEl = $('#doneCount');
-  if(countEl) countEl.textContent = done.length;
-  const pct = Math.min(100, Math.round((done.length/Math.max(1,state.settings.yearGoal))*100));
-  const stamp = $('#pctStamp');
-  if(stamp) stamp.textContent = pct + '% 완료';
-
-  shelf.innerHTML = '';
-  if(done.length===0 && state.books.length===0){
-    shelf.innerHTML = '<div class="shelf-empty">아직 완료한 책이 없어요. 첫 책을 추가해서 책장을 채워보세요.</div>';
-    return;
-  }
-  done.forEach((b, i)=>{
-    const el = document.createElement('div');
-    el.className = 'spine';
-    const w = 14 + Math.floor(seededRand(i+1)*10);
-    const h = 56 + Math.floor(seededRand(i+50)*26);
-    let color = 'var(--lavender)';
-    if(b.rating >= 4) color = 'var(--gold)';
-    else if(b.rating === 3) color = 'var(--teal)';
-    el.style.width = w+'px'; el.style.height = h+'px'; el.style.background = color;
-    el.title = b.title;
-    shelf.appendChild(el);
-  });
-  const remaining = Math.max(0, state.settings.yearGoal - done.length);
-  const showPlaceholders = Math.min(remaining, 20);
-  for(let i=0;i<showPlaceholders;i++){
-    const el = document.createElement('div');
-    el.className = 'spine placeholder';
-    el.style.width = '14px'; el.style.height = '50px';
-    shelf.appendChild(el);
-  }
-  if(remaining > 20){
-    const note = document.createElement('div');
-    note.className = 'overflow-note';
-    note.textContent = '+ '+(remaining-20)+'권 더';
-    shelf.appendChild(note);
-  }
+// ----- 예시 책장 -----
+function demoData(){
+  const y=THIS_YEAR(), t=todayStr(); const B=[]; const add=(title,author,genre,pages,s,e,rating,review,extra={})=> B.push({ id:'demo'+B.length, title, author, genre, pages, status:'done', startDate:s, endDate:e, rating, review, updatedAt:Date.now()-B.length*1000, ...extra });
+  const end = n => addDays(t, -n);
+  const L=[['바닷가 우체국','소설',212,5],['느린 아침의 기술','에세이·시',184,4],['숫자로 읽는 도시','사회·경제',328,3],['별을 세는 법','과학·기술',276,5],['골목의 역사','인문·역사',344,4],['하루 한 줄','자기계발',160,2],['고양이와 사는 집','만화',148,5],['겨울 식탁','예술·취미',196,3],['긴 편지','소설',420,4],['작은 가게의 하루','에세이·시',208,0],['우리 동네 나무','과학·기술',232,4]];
+  L.forEach((r,i)=> add(r[0],'예시 저자',r[1],r[2],end(26*i+16),end(26*i+4),r[3], i%2?'':'예시로 적어 둔 한줄평이에요.'));
+  add('작년에 읽은 책','예시 저자','소설',250,(y-1)+t.slice(4),(y-1)+t.slice(4),5,'1년 전 오늘 다 읽은 책이에요.');
+  B.push({ id:'demoR', title:'천천히 걷는 사람', author:'예시 저자', genre:'에세이·시', pages:320, page:140, status:'reading', startDate:end(6), endDate:'', rating:0, review:'', due:addDays(t,9), quotes:[{t:'예시로 적어 둔 문장이에요.',p:52}], updatedAt:Date.now() });
+  B.push({ id:'demoW', title:'여름의 끝', author:'예시 저자', genre:'소설', pages:190, status:'want', startDate:'', endDate:'', rating:0, review:'', updatedAt:1 });
+  B.push({ id:'demoW2', title:'생각의 지도 그리기', author:'예시 저자', genre:'인문·역사', pages:410, status:'want', startDate:'', endDate:'', rating:0, review:'', updatedAt:1 });
+  const log={}; [1,2,3,5,6,8,9,12].forEach(n=> log[end(n)]={ r:1, m:10+n*3, t:1 });
+  return { books:B, log, settings:{ nickname:'예시', yearGoal:12, goals:{ [y-1]:10, [y]:12 } } };
+}
+function startDemo(){ const d=demoData(); try{ sessionStorage.setItem('bookshelf.demo','1'); sessionStorage.setItem(K.books,JSON.stringify(d.books)); sessionStorage.setItem(K.log,JSON.stringify(d.log)); sessionStorage.setItem(K.settings,JSON.stringify(d.settings)); location.href='/index.html'; }catch(e){ toast('이 브라우저에서는 예시를 열 수 없어요'); } }
+function endDemo(){ try{ Object.keys(sessionStorage).filter(k=>k.startsWith('bookshelf.')).forEach(k=>sessionStorage.removeItem(k)); }catch(e){} location.href='/index.html'; }
+function initDemoBar(){
+  if(!DEMO) return;
+  const el=document.createElement('div'); el.className='demo-bar'; el.innerHTML='<span>예시 책장이에요. 여기서 바꾼 내용은 저장되지 않아요.</span><button class="btn small" type="button">내 책장으로 돌아가기</button>';
+  $('button',el).onclick=endDemo; document.body.prepend(el);
 }
 
-function initGoalControls(){
-  const goalInput = $('#goalInput');
-  if(!goalInput) return;
-  goalInput.value = state.settings.yearGoal;
-  const yearLabel = $('#yearLabel');
-  if(yearLabel) yearLabel.textContent = state.year;
-  goalInput.addEventListener('input', (e)=>{
-    const v = parseInt(e.target.value);
-    state.settings.yearGoal = (v && v>0) ? v : 1;
-    renderShelf();
-  });
-  goalInput.addEventListener('change', (e)=>{
-    const v = parseInt(e.target.value);
-    state.settings.yearGoal = (v && v>0) ? v : 1;
-    saveSettings(state.settings);
-    renderShelf();
-  });
+// ----- 창(dialog) -----
+function openDialog(html, onOpen){
+  const d=document.createElement('dialog'); d.className='sheet'; d.innerHTML=html; document.body.appendChild(d);
+  d.addEventListener('close', ()=> d.remove()); d.addEventListener('click', e=>{ if(e.target===d) d.close(); });
+  $$('[data-close]',d).forEach(b=> b.onclick=()=>d.close());
+  onOpen && onOpen(d); d.showModal(); return d;
 }
-function initNickInput(){
-  $$('.nick-input').forEach(nick=>{
-    nick.value = state.settings.nickname;
-    nick.addEventListener('change', (e)=>{
-      state.settings.nickname = e.target.value.trim();
-      saveSettings(state.settings);
+const starPick = (id, v) => `<div class="star-pick" id="${id}" role="radiogroup" aria-label="평점">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="별 ${n}개" data-n="${n}" class="${v>=n?'on':''}">★</button>`).join('')}</div>`;
+function bindStars(el, v, fn){ $$('button',el).forEach(b=> b.onclick=()=>{ v = v===+b.dataset.n ? 0 : +b.dataset.n; $$('button',el).forEach(x=>{ x.classList.toggle('on', +x.dataset.n<=v); x.setAttribute('aria-checked', +x.dataset.n===v); }); fn(v); }); }
+
+// ----- 다 읽었어요: 한 번 누르면 바로 완료, 소감은 원할 때만 -----
+function finishBook(id){
+  const b=state.books.find(x=>x.id===id); if(!b) return;
+  const before = doneIn(THIS_YEAR()).length, goal = goalFor(THIS_YEAR());
+  if(!saveBook({ ...b, status:'done', endDate: todayStr(), startDate: b.startDate && b.startDate<=todayStr() ? b.startDate : '', page: b.pages||b.page })) return;
+  if(!state.log[todayStr()]?.r) setLog(todayStr(), { r:1 });
+  try{ sessionStorage.setItem('bookshelf.just', id); }catch(e){}
+  renderAll();
+  const reached = before<goal && before+1>=goal;
+  let rating=b.rating||0;
+  openDialog(`<h2>${reached?'🎉 올해 목표를 이뤘어요!':'다 읽었어요!'}</h2><p class="muted">「${esc(b.title)}」${eul(b.title)} 올해 ${before+1}번째 책으로 꽂았어요. 아래는 쓰고 싶은 것만 적으세요.</p>
+    ${starPick('fin-stars', rating)}
+    <label class="field">가장 기억에 남는 점은?<textarea id="fin1" rows="2">${esc(b.q1)}</textarea></label>
+    <label class="field">읽고 나서 바뀐 생각이 있나요?<textarea id="fin2" rows="2">${esc(b.q2)}</textarea></label>
+    <label class="field">누구에게 권하고 싶나요?<textarea id="fin3" rows="2">${esc(b.q3)}</textarea></label>
+    <label class="field">한 문장으로 줄이면?<textarea id="fin4" rows="2" placeholder="위 답에서 한 문장만 골라도 충분해요">${esc(b.review)}</textarea></label>
+    <div class="form-actions"><button class="btn ghost" data-close>나중에 쓸게요</button><button class="btn" id="fin-save">소감 저장</button></div>`, d=>{
+      bindStars($('#fin-stars',d), rating, v=> rating=v);
+      $('#fin-save',d).onclick=()=>{ const cur=state.books.find(x=>x.id===id); if(!cur) return d.close();
+        if(saveBook({ ...cur, rating, q1:$('#fin1',d).value.trim(), q2:$('#fin2',d).value.trim(), q3:$('#fin3',d).value.trim(), review:$('#fin4',d).value.trim() })){ d.close(); renderAll(); toast('소감을 저장했어요'); } };
+      if(reached) confetti(d);
     });
-  });
+}
+function confetti(host){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.createElement('div'); c.className='confetti'; c.setAttribute('aria-hidden','true');
+  c.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.09}s;background:var(--sp${i%4+1})"></i>`).join('');
+  host.appendChild(c); setTimeout(()=>c.remove(), 3500);
 }
 
-// ===== 독서리스트 — list.html =====
-function renderCards(){
-  const wrap = $('#cards');
-  if(!wrap) return;
-  let list = state.books.slice().sort((a,b)=> (b.updatedAt||0)-(a.updatedAt||0));
-  if(state.filter !== 'all') list = list.filter(b=>b.status===state.filter);
-
-  if(list.length===0){
-    wrap.innerHTML = `<div class="empty-state"><div class="big">아직 기록이 없어요</div>읽고 싶은 책부터 가볍게 추가해보세요.</div>`;
-    return;
-  }
-  wrap.innerHTML = '';
-  list.forEach(b=>{
-    const card = document.createElement('div');
-    card.className = 'card';
-    const stars = b.rating ? '★'.repeat(b.rating) + '☆'.repeat(5-b.rating) : '';
-    const range = fmtRange(b);
-    card.innerHTML = `
-      <div class="card-main">
-        <div class="card-title-row">
-          <span class="card-title">${escapeHtml(b.title)}</span>
-          <span class="badge ${STATUS[b.status].class}">${STATUS[b.status].label}</span>
-        </div>
-        ${b.author ? `<div class="card-author">${escapeHtml(b.author)}</div>` : ''}
-        <div class="card-meta">
-          ${range ? `<span class="date-range">📅 ${range}</span>` : ''}
-          ${stars ? `<span class="stars">${stars}</span>` : ''}
-        </div>
-        ${b.review ? `<div class="card-review">${escapeHtml(b.review)}</div>` : ''}
-      </div>
-      <div class="card-actions">
-        <button class="icon-btn" data-edit="${b.id}" title="수정">✎</button>
-        <button class="icon-btn" data-del="${b.id}" title="삭제">✕</button>
-      </div>`;
-    wrap.appendChild(card);
-  });
-  $$('[data-edit]', wrap).forEach(btn=> btn.addEventListener('click', ()=> openForm(btn.dataset.edit)));
-  $$('[data-del]', wrap).forEach(btn=> btn.addEventListener('click', ()=>{
-    if(!confirm('이 책 기록을 삭제할까요?')) return;
-    state.books = state.books.filter(b=>b.id!==btn.dataset.del);
-    saveBooks(state.books);
-    renderCards(); renderShelf();
-  }));
+// ----- 동기화·백업 (서버 없음) -----
+function b64encode(obj){ return btoa(encodeURIComponent(JSON.stringify(obj)).replace(/%([0-9A-F]{2})/g, (m,p)=> String.fromCharCode('0x'+p))); }
+function b64decode(s){ s=String(s).trim().replace(/ /g,'+').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(decodeURIComponent(Array.from(atob(s)).map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }
+const exportData = () => ({ v:2, settings: state.settings, books: state.books, log: state.log, deleted: state.deleted, exportedAt: Date.now() });
+function importData(data){
+  if(!data || !Array.isArray(data.books)){ toast('책장에서 만든 코드나 파일이 아니에요'); return false; }
+  const inDel=normDeleted(data.deleted), del={ ...state.deleted };
+  Object.keys(inDel).forEach(id=> del[id]=Math.max(del[id]||0, inDel[id]));
+  const map=new Map(state.books.map(b=>[b.id,b])); let added=0, skipped=0;
+  data.books.map(normBook).filter(Boolean).forEach(b=>{
+    const cur=map.get(b.id); if(!cur && del[b.id]>=b.updatedAt){ skipped++; return; }
+    if(!cur) added++; if(!cur || b.updatedAt>cur.updatedAt) map.set(b.id,b); });
+  const next=[...map.values()].filter(b=> !(del[b.id] && del[b.id]>=b.updatedAt));
+  if(!commitBooks(next)) return false;
+  if(put(K.deleted,del)) state.deleted=del;
+  const lg=normLog(data.log), nl={ ...state.log };
+  Object.keys(lg).forEach(d=>{ const a=nl[d], b=lg[d]; nl[d]= a ? { r:(b.t>a.t?b:a).r, m:Math.max(a.m,b.m), t:Math.max(a.t,b.t) } : b; });
+  if(put(K.log,nl)) state.log=nl;
+  if(data.settings){ const s=normSettings(data.settings);
+    if(confirm(`목표 권수(${s.yearGoal}권)와 닉네임(${s.nickname||'미설정'})도 가져온 내용으로 바꿀까요?\n취소하면 책과 읽은 날만 합쳐져요.`)) commitSettings({ ...s, goals:{ ...state.settings.goals, ...s.goals } }); }
+  toast(`가져왔어요. 새 책 ${added}권`+(skipped?`, 전에 지운 책 ${skipped}권은 제외`:'')); return true;
+}
+const markBackup = () => { put(K.backup, String(Date.now())); };
+function backupDue(){ if(DEMO || state.books.length<3) return false; const t=+getRaw(K.backup)||0; let s=0; try{ s=+localStorage.getItem('bookshelf.backupSnooze')||0; }catch(e){} return Date.now()-t>30*864e5 && Date.now()-s>7*864e5; }
+function downloadBackup(){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(exportData())],{type:'application/json'}));
+  a.download='책장-백업-'+todayStr()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); markBackup(); toast('백업 파일을 만들었어요. 다운로드 폴더를 확인하세요');
 }
 
-function openForm(editId){
-  const area = $('#formArea');
-  if(!area) return;
-  const b = editId ? state.books.find(x=>x.id===editId) : null;
-  area.innerHTML = `
-    <div class="form-card">
-      <div class="form-grid">
-        <div class="field full"><label>책 제목 *</label>
-          <input id="f-title" value="${b?escapeHtml(b.title):''}" placeholder="예: 아몬드" /></div>
-        <div class="field"><label>저자</label>
-          <input id="f-author" value="${b?escapeHtml(b.author||''):''}" placeholder="예: 손원평" /></div>
-        <div class="field"><label>상태</label>
-          <select id="f-status">
-            <option value="want" ${b?.status==='want'?'selected':''}>읽고 싶음</option>
-            <option value="reading" ${b?.status==='reading'?'selected':''}>읽는 중</option>
-            <option value="done" ${!b || b.status==='done'?'selected':''}>완료</option>
-          </select></div>
-        <div class="field full"><label>읽은 기간</label>
-          <div class="date-range-row">
-            <input id="f-startdate" type="date" value="${b?.startDate||''}" />
-            <span class="tilde">부터 ~</span>
-            <input id="f-enddate" type="date" value="${b?.endDate||b?.date||''}" />
-            <span class="tilde">까지</span>
-          </div>
-        </div>
-        <div class="field"><label>평점</label>
-          <div class="star-pick" id="f-stars">
-            ${[1,2,3,4,5].map(n=>`<span data-n="${n}" class="${b && b.rating>=n?'on':''}">★</span>`).join('')}
-          </div></div>
-        <div class="field full"><label>한줄평</label>
-          <textarea id="f-review" placeholder="이 책에 대한 한줄평">${b?escapeHtml(b.review||''):''}</textarea></div>
-      </div>
-      <div class="form-actions">
-        <button class="btn ghost" id="f-cancel">취소</button>
-        <button class="btn" id="f-save">${b?'수정 저장':'추가하기'}</button>
-      </div>
-    </div>`;
-  let ratingVal = b?.rating || 0;
-  $$('#f-stars span', area).forEach(s=>{
-    s.addEventListener('click', ()=>{
-      ratingVal = parseInt(s.dataset.n);
-      $$('#f-stars span', area).forEach(x=> x.classList.toggle('on', parseInt(x.dataset.n)<=ratingVal));
-    });
-  });
-  $('#f-cancel').addEventListener('click', closeForm);
-  $('#f-save').addEventListener('click', ()=>{
-    const title = $('#f-title').value.trim();
-    if(!title){ toast('책 제목을 입력해주세요'); return; }
-    const startDate = $('#f-startdate').value;
-    const endDate = $('#f-enddate').value;
-    if(startDate && endDate && startDate > endDate){
-      toast('시작일이 종료일보다 늦을 수 없어요'); return;
-    }
-    const payload = {
-      id: b ? b.id : (Date.now()+Math.random()).toString(36),
-      title, author: $('#f-author').value.trim(), status: $('#f-status').value,
-      startDate, endDate, rating: ratingVal, review: $('#f-review').value.trim(),
-      updatedAt: Date.now(),
-    };
-    state.books = b ? state.books.map(x=> x.id===b.id ? payload : x) : [...state.books, payload];
-    saveBooks(state.books);
-    closeForm(); renderCards(); renderShelf();
-    toast(b? '수정했어요' : '책장에 추가했어요');
-  });
-  area.scrollIntoView({behavior:'smooth', block:'center'});
-}
-function closeForm(){ const area = $('#formArea'); if(area) area.innerHTML=''; }
-
-function initListPage(){
-  const addBtn = $('#addBtn');
-  if(!addBtn) return;
-  addBtn.addEventListener('click', ()=>{
-    if($('#formArea').innerHTML.trim()) closeForm(); else openForm(null);
-  });
-  $$('.chip').forEach(c=>{
-    c.addEventListener('click', ()=>{
-      $$('.chip').forEach(x=>x.classList.remove('active'));
-      c.classList.add('active');
-      state.filter = c.dataset.filter;
-      renderCards();
-    });
-  });
-  renderCards();
-}
-
-// ===== 친구와 함께 (링크 기반 공유, 서버 없음) — board.html =====
-function b64encode(obj){ return btoa(unicodeToB64(JSON.stringify(obj))); }
-function b64decode(str){ return JSON.parse(b64ToUnicode(atob(str))); }
-function unicodeToB64(str){ return encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m,p)=> String.fromCharCode('0x'+p)); }
-function b64ToUnicode(str){ return decodeURIComponent(Array.from(str).map(c=> '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')); }
-
-function myProgress(){
-  const done = state.books.filter(b=>b.status==='done' && sameYear(b)).length;
-  return { id: state.myId, n: state.settings.nickname || '나', g: state.settings.yearGoal, c: done, t: Date.now() };
-}
-
-function initBoardPage(){
-  const linkInput = $('#shareLinkInput');
-  if(!linkInput) return;
-
-  function buildLink(){
-    const code = b64encode(myProgress());
-    const url = new URL(window.location.href.split('?')[0]);
-    url.search = '?d=' + code;
-    linkInput.value = url.toString();
-  }
-  buildLink();
-  window.addEventListener('focus', buildLink);
-
-  $('#copyLinkBtn').addEventListener('click', ()=>{
-    linkInput.select();
-    try{ document.execCommand('copy'); toast('링크를 복사했어요'); }
-    catch(e){ toast('복사에 실패했어요. 직접 선택해 복사해주세요'); }
-  });
-
-  // URL에 ?d= 코드가 있으면 friends 목록에 반영 (내 id는 절대 friends로 저장하지 않음)
-  const params = new URLSearchParams(window.location.search);
-  if(params.get('d')){
-    try{
-      const data = b64decode(params.get('d'));
-      if(data && data.id && data.id !== state.myId){
-        let friends = loadFriends();
-        friends = friends.filter(f=> f.id !== data.id);
-        friends.push(data);
-        saveFriends(friends);
-        toast((data.n||'친구') + '님의 진행 상황을 받았어요');
-      }
-    }catch(e){ /* 잘못된 코드 무시 */ }
-    window.history.replaceState({}, '', window.location.pathname);
-  }
-
-  const pasteBtn = $('#pasteAddBtn');
-  if(pasteBtn){
-    pasteBtn.addEventListener('click', ()=>{
-      const raw = $('#pasteInput').value.trim();
-      if(!raw) return;
-      try{
-        const url = new URL(raw);
-        const code = new URLSearchParams(url.search).get('d');
-        const data = b64decode(code);
-        if(data.id === state.myId){ toast('내 링크는 추가할 수 없어요'); return; }
-        let friends = loadFriends();
-        friends = friends.filter(f=> f.id !== data.id);
-        friends.push(data);
-        saveFriends(friends);
-        $('#pasteInput').value = '';
-        renderBoard();
-        toast((data.n||'친구') + '님을 추가했어요');
-      }catch(e){ toast('올바른 공유 링크가 아니에요'); }
-    });
-  }
-
-  renderBoard();
-}
-
-function renderBoard(){
-  const lb = $('#lbList');
-  if(!lb) return;
-  const friends = loadFriends().filter(f=> f.id !== state.myId);
-  const me = myProgress();
-  const all = [...friends, me];
-
-  all.sort((a,b)=> (b.c/Math.max(1,b.g)) - (a.c/Math.max(1,a.g)));
-  lb.innerHTML = '';
-  all.forEach((e,i)=>{
-    const pct = Math.min(100, Math.round((e.c/Math.max(1,e.g))*100));
-    const isMe = e.id === state.myId;
-    const row = document.createElement('div');
-    row.className = 'lb-row';
-    row.innerHTML = `
-      <div class="lb-rank">${i+1}</div>
-      <div class="lb-name">${escapeHtml(e.n)}${isMe?' (나)':''}</div>
-      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
-      <div class="lb-num">${e.c}/${e.g}권</div>
-      ${!isMe ? `<button class="lb-del" data-del="${escapeHtml(e.id)}" title="삭제">✕</button>` : '<span style="width:14px"></span>'}
-    `;
-    lb.appendChild(row);
-  });
-  if(friends.length===0){
-    const note = document.createElement('div');
-    note.className = 'empty-state';
-    note.innerHTML = `<div class="big">아직 함께하는 친구가 없어요</div>위에서 내 공유 링크를 복사해 친구에게 보내보세요. 친구가 보낸 링크를 열거나 아래에 붙여넣으면 자동으로 추가돼요.`;
-    lb.appendChild(note);
-  }
-  $$('.lb-del', lb).forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      let fr = loadFriends().filter(f=> f.id !== btn.dataset.del);
-      saveFriends(fr);
-      renderBoard();
-    });
-  });
-}
-
-// ===== 기기 간 동기화 (수동, 코드 기반, 서버 없음) — sync.html =====
-function exportCode(){
-  return b64encode({ v:1, settings: state.settings, books: state.books, exportedAt: Date.now() });
-}
-function initSyncPage(){
-  const exportArea = $('#exportCode');
-  if(!exportArea) return;
-
-  function refreshExport(){
-    exportArea.value = exportCode();
-    const info = $('#exportInfo');
-    if(info) info.textContent = `책 ${state.books.length}권 · 목표 ${state.settings.yearGoal}권 포함`;
-  }
-  refreshExport();
-
-  $('#copyExportBtn').addEventListener('click', ()=>{
-    exportArea.select();
-    try{ document.execCommand('copy'); toast('코드를 복사했어요'); }
-    catch(e){ toast('복사에 실패했어요. 직접 선택해 복사해주세요'); }
-  });
-
-  $('#importBtn').addEventListener('click', ()=>{
-    const raw = $('#importCode').value.trim();
-    if(!raw){ toast('가져올 코드를 붙여넣어주세요'); return; }
-    let data;
-    try{ data = b64decode(raw); }
-    catch(e){ toast('올바른 동기화 코드가 아니에요'); return; }
-    if(!data || !Array.isArray(data.books)){ toast('올바른 동기화 코드가 아니에요'); return; }
-
-    // 책 목록은 id 기준으로 합치기 (겹치는 id는 최신 updatedAt 우선)
-    const map = {};
-    state.books.forEach(b=> map[b.id]=b);
-    data.books.forEach(b=>{
-      const cur = map[b.id];
-      if(!cur || (b.updatedAt||0) > (cur.updatedAt||0)) map[b.id]=b;
-    });
-    const merged = Object.values(map);
-    const addedCount = merged.length - state.books.length;
-    state.books = merged;
-    saveBooks(state.books);
-
-    if(data.settings){
-      const applySettings = confirm(
-        `목표 권수(${data.settings.yearGoal}권)와 닉네임(${data.settings.nickname||'미설정'})도 이 코드 기준으로 덮어쓸까요?\n취소하면 책 목록만 합쳐집니다.`
-      );
-      if(applySettings){
-        state.settings = data.settings;
-        saveSettings(state.settings);
-      }
-    }
-    $('#importCode').value = '';
-    refreshExport();
-    toast(`동기화 완료 (새 책 ${Math.max(0,addedCount)}권 반영)`);
-  });
-}
-
-// ===== 독서 달력 — calendar.html =====
-function pad2(n){ return String(n).padStart(2,'0'); }
-function ymd(y, m, d){ return y + '-' + pad2(m+1) + '-' + pad2(d); }
-function todayStr(){ const t = new Date(); return ymd(t.getFullYear(), t.getMonth(), t.getDate()); }
-
-// 해당 날짜(YYYY-MM-DD)에 읽은 것으로 기록된 책들 (문자열 비교로 시간대 문제 방지)
-function booksOnDate(d){
-  const today = todayStr();
-  return state.books.filter(b=>{
-    const s = b.startDate, e = b.endDate || b.date;
-    if(s && e) return s <= d && d <= e;
-    if(e) return d === e;
-    if(s) return b.status === 'reading' ? (s <= d && d <= today) : d === s;
-    return false;
-  });
-}
-
-function initCalendarPage(){
-  const grid = $('#calGrid');
-  if(!grid) return;
-  const now = new Date();
-  let cy = now.getFullYear(), cm = now.getMonth();
-  let selected = todayStr();
-  const WD = ['일','월','화','수','목','금','토'];
-
-  function renderDetail(){
-    const box = $('#calDetail');
-    const [y, m, d] = selected.split('-').map(Number);
-    const wd = WD[new Date(y, m-1, d).getDay()];
-    const list = booksOnDate(selected);
-    let html = `<h3 class="cal-detail-title">${m}월 ${d}일 (${wd})</h3>`;
-    if(list.length === 0){
-      html += `<div class="empty-state" style="padding:20px;">이 날 기록된 독서가 없어요. <a href="list.html">독서리스트</a>에서 읽은 기간을 입력해보세요.</div>`;
-    } else {
-      list.forEach(b=>{
-        const stars = b.rating ? '★'.repeat(b.rating) + '☆'.repeat(5-b.rating) : '';
-        const range = fmtRange(b);
-        const finished = (b.endDate || b.date) === selected && b.status === 'done';
-        html += `<div class="card"><div class="card-main">
-          <div class="card-title-row">
-            <span class="card-title">${escapeHtml(b.title)}</span>
-            <span class="badge ${STATUS[b.status].class}">${STATUS[b.status].label}</span>
-            ${finished ? '<span class="badge done">✓ 이 날 완독</span>' : ''}
-          </div>
-          ${b.author ? `<div class="card-author">${escapeHtml(b.author)}</div>` : ''}
-          <div class="card-meta">
-            ${range ? `<span class="date-range">📅 ${range}</span>` : ''}
-            ${stars ? `<span class="stars">${stars}</span>` : ''}
-          </div>
-          ${b.review ? `<div class="card-review">${escapeHtml(b.review)}</div>` : ''}
-        </div></div>`;
-      });
-    }
-    box.innerHTML = html;
-  }
-
-  function render(){
-    $('#calTitle').textContent = cy + '년 ' + (cm+1) + '월';
-    const firstDow = new Date(cy, cm, 1).getDay();
-    const daysInMonth = new Date(cy, cm+1, 0).getDate();
-    const today = todayStr();
-    grid.innerHTML = '';
-
-    WD.forEach((w, i)=>{
-      const el = document.createElement('div');
-      el.className = 'cal-wd' + (i===0 ? ' sun' : '');
-      el.textContent = w;
-      grid.appendChild(el);
-    });
-    for(let i=0; i<firstDow; i++){
-      const el = document.createElement('div');
-      el.className = 'cal-cell empty';
-      grid.appendChild(el);
-    }
-
-    let readDays = 0;
-    for(let d=1; d<=daysInMonth; d++){
-      const ds = ymd(cy, cm, d);
-      const list = booksOnDate(ds);
-      if(list.length) readDays++;
-      const finished = list.some(b=> b.status==='done' && (b.endDate || b.date) === ds);
-      const dow = (firstDow + d - 1) % 7;
-
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'cal-cell' + (dow===0 ? ' sun' : '') + (ds===today ? ' today' : '') + (ds===selected ? ' selected' : '');
-      const dots = list.slice(0,4).map(b=> `<span class="cal-dot ${b.status}"></span>`).join('');
-      el.innerHTML = `<span class="cal-num">${d}</span>
-        <span class="cal-bottom"><span class="cal-dots">${dots}</span>${finished ? '<span class="cal-check">✓</span>' : ''}</span>`;
-      el.addEventListener('click', ()=>{ selected = ds; render(); });
-      grid.appendChild(el);
-    }
-
-    const prefix = cy + '-' + pad2(cm+1);
-    const finishedCount = state.books.filter(b=> b.status==='done' && (b.endDate || b.date || '').startsWith(prefix)).length;
-    $('#calSummary').textContent = `이달의 완독 ${finishedCount}권 · 독서한 날 ${readDays}일`;
-    renderDetail();
-  }
-
-  $('#calPrev').addEventListener('click', ()=>{ cm--; if(cm<0){ cm=11; cy--; } render(); });
-  $('#calNext').addEventListener('click', ()=>{ cm++; if(cm>11){ cm=0; cy++; } render(); });
-  $('#calToday').addEventListener('click', ()=>{
-    const t = new Date(); cy = t.getFullYear(); cm = t.getMonth(); selected = todayStr(); render();
-  });
-  render();
-}
-
-// ===== init =====
+const RENDER=[]; function renderAll(){ RENDER.forEach(f=>f()); }
+loadAll();
+window.addEventListener('storage', e=>{ if(!DEMO && e.key && e.key.startsWith('bookshelf.')){ loadAll(); renderAll(); } });
 document.addEventListener('DOMContentLoaded', ()=>{
-  initTheme();
-  initCookieBanner();
-  initGoalControls();
-  initNickInput();
-  renderShelf();
-  initListPage();
-  initBoardPage();
-  initSyncPage();
-  initCalendarPage();
+  initDemoBar(); initTheme(); initConsent();
+  $$('[data-demo]').forEach(b=> b.onclick=startDemo);
+  $('#cookieReset')?.addEventListener('click', ()=> initConsent(true));
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});
 });

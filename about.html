@@ -1,94 +1,35 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>책장 소개 · 독서 챌린지 도구 — 책장</title>
-<meta name="description" content="책장은 연간 독서 목표를 책장 모양으로 채워가며 독서 습관을 이어가도록 돕는 무료 도구예요. 회원가입 없이 브라우저에서 바로 쓸 수 있어요." />
-<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/about.html" />
-<meta property="og:title" content="책장 소개 · 독서 챌린지 도구 — 책장" />
-<meta property="og:description" content="책장은 연간 독서 목표를 책장 모양으로 채워가며 독서 습관을 이어가도록 돕는 무료 도구예요. 회원가입 없이 브라우저에서 바로 쓸 수 있어요." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://book-list-alpha-jade.vercel.app/about.html" />
-
-<meta property="og:site_name" content="책장" />
-<meta property="og:locale" content="ko_KR" />
-<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#12182B" />
-<meta name="robots" content="index,follow,max-image-preview:large" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560" />
-<script>
-(function(){
-  try{
-    var t = localStorage.getItem('bookshelf.theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-  }catch(e){}
-})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2557338953436433" crossorigin="anonymous"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>책장 소개 — 책장</title>
+<meta name="description" content="책장을 만든 이유와 운영 방식, 글을 쓰는 원칙을 소개해요.">
+<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/about.html">
+<meta property="og:title" content="책장 소개 — 책장"><meta property="og:description" content="책장을 만든 이유와 운영 방식, 글을 쓰는 원칙을 소개해요."><meta property="og:type" content="website"><meta property="og:url" content="https://book-list-alpha-jade.vercel.app/about.html"><meta property="og:site_name" content="책장"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#12182B"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>(function(){var t;try{t=localStorage.getItem('bookshelf.theme')}catch(e){}if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=5bf42109">
 </head>
 <body>
-<header class="site-header">
-  <div class="site-header-inner">
-    <div class="header-top">
-      <div class="brand">
-      <a href="index.html">책장</a>
-      <span>올해의 독서 목표를 채워가는 나만의 책장</span>
-    </div>
-      <nav class="util-nav">
-        <a href="about.html" class="active">소개</a>
-        <a href="contact.html" class="">문의</a>
-      </nav>
-    </div>
-    <div class="header-bottom">
-      <nav class="main-nav">
-      <a href="index.html" class="">홈</a>
-      <a href="list.html" class="">독서리스트</a>
-      <a href="calendar.html" class="">달력</a>
-      <a href="board.html" class="">친구와 함께</a>
-      <a href="sync.html" class="">동기화</a>
-      <a href="guide.html" class="">가이드</a>
-    </nav>
-      <div class="header-tools">
-        <div class="nick-box">
-        <label>닉네임</label>
-        <input class="nick-input" placeholder="이름 입력" maxlength="14" />
-      </div>
-        <button class="theme-toggle" id="themeToggle">☀️ 라이트 모드</button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap content-page">
-  <h1>책장 소개</h1>
-  <p class="subtitle">연간 독서 목표를 시각적으로 관리하는 개인 프로젝트</p>
-  <p>책장은 한 해 동안 읽은 책을 책장처럼 시각적으로 쌓아가며 독서 습관을 이어가도록 돕는 작은 도구입니다.
-  복잡한 회원가입 없이 브라우저에 바로 기록을 남기고, 원할 때만 친구와 진행 상황을 링크로 나눌 수 있도록 만들었습니다.</p>
-  <p>사이트 운영 및 개선 관련 문의는 <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a>로 보내주세요.</p>
-</div>
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div>
-    <nav>
-      <a href="privacy.html">개인정보처리방침</a>
-      <a href="terms.html">이용약관</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="assets/app.js"></script>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header"><div class="site-header-inner"><div class="header-top"><div class="brand"><a href="/index.html">책장</a><span>올해의 독서 목표를 채워가는 나만의 책장</span></div><div class="util-nav"><a href="/about.html">소개</a><a href="/contact.html">문의</a><button class="theme-toggle" id="themeToggle" type="button"></button></div></div><nav class="main-nav" aria-label="주요 메뉴"><a href="/index.html">홈</a><a href="/list.html">독서리스트</a><a href="/calendar.html">달력</a><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a></nav></div></header>
+<main class="wrap content-page" id="main">
+<h1>책장 소개</h1><p class="subtitle">연간 독서 목표를 시각적으로 관리하는 개인 프로젝트</p>
+<p>책장은 한 해 동안 읽은 책을 책장처럼 쌓아가며 독서 습관을 이어가도록 돕는 작은 도구예요. 회원가입 없이 브라우저에 바로 기록을 남기고, 원할 때만 친구와 진행 상황을 링크로 나눌 수 있어요.</p>
+<h2>왜 만들었나요</h2><p>독서 목표는 세우기 쉽지만, 숫자로만 두면 얼마나 왔는지 느끼기 어려워요. 책장은 다 읽은 책이 한 권씩 꽂히는 모습을 보여줘요. 완독하지 못한 날에도 “오늘 읽었어요”를 남길 수 있게 한 것은, 끝낸 권수만큼 꾸준히 펼친 날도 중요하다고 보기 때문이에요.</p>
+<h2>누가 운영하나요</h2><p>개인이 혼자 만들고 운영해요. 출판사나 서점에서 돈이나 책을 받고 쓴 글은 없어요. 서버 비용은 광고로 충당할 계획이고, 광고는 홈과 글에만 싣고 기록하는 화면에는 싣지 않아요.</p>
+<h2>글은 이렇게 써요</h2><ul><li>통계와 연구 결과를 말할 때는 원문이나 공식 자료를 확인하고 글 끝에 연결해요.</li><li>연구로 확인된 내용과 운영자의 의견을 구분해서 적어요.</li><li>초안을 쓰고 다듬는 데 AI의 도움을 받고, 내용을 확인한 뒤 올려요.</li><li>읽지 않은 책을 읽은 것처럼 쓰지 않아요. 예시로 쓴 책 제목은 지어낸 것이라고 밝혀요.</li><li>틀린 내용을 알려주시면 확인해서 고치고 수정일을 바꿔요.</li></ul>
+<h2>기록은 누가 볼 수 있나요</h2><p>독서 기록은 쓰는 분의 브라우저에만 저장돼요. 운영자도 볼 수 없고, 그래서 잃어버린 기록을 되살려드릴 수도 없어요. <a href="/sync.html">백업 파일</a>을 가끔 저장해두세요.</p>
+<h2>연락하기</h2><p>오류나 제안은 <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a>로 보내주세요. 자세한 안내는 <a href="/contact.html">문의 페이지</a>에 있어요.</p><p class="updated">최종 수정일: 2026년 12월 25일</p>
+</main>
+<footer class="site-footer"><div class="site-footer-inner"><div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div><nav aria-label="안내"><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></nav></div></footer>
+<nav class="bottom-nav" aria-label="빠른 메뉴"><a href="/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h4v14M8 20V4h4v16M13 20l-.500-13 4-1 1.500 14M3 20h18"/></svg>홈</a><a href="/list.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010"/></svg>리스트</a><a href="/list.html?add="><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>추가</a><a href="/calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>달력</a><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</summary><div class="sheet-menu"><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a></div></details></nav>
+<script src="/assets/app.js?v=5bf42109"></script>
 </body>
 </html>
-

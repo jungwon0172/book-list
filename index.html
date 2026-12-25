@@ -1,185 +1,51 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>책장 — 독서 챌린지 · 독서리스트 · 독서 달력</title>
-<meta name="description" content="연간 목표 권수를 책장에 채워가는 무료 독서 챌린지. 독서리스트, 읽은 기간 달력, 친구와 진행률 공유까지 회원가입 없이 쓸 수 있어요." />
-<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/" />
-<meta property="og:title" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력" />
-<meta property="og:description" content="연간 목표 권수를 책장에 채워가는 무료 독서 챌린지. 독서리스트, 읽은 기간 달력, 친구와 진행률 공유까지 회원가입 없이 쓸 수 있어요." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://book-list-alpha-jade.vercel.app/" />
-
-<meta property="og:site_name" content="책장" />
-<meta property="og:locale" content="ko_KR" />
-<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#12182B" />
-<meta name="robots" content="index,follow,max-image-preview:large" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560" />
-<script>
-(function(){
-  try{
-    var t = localStorage.getItem('bookshelf.theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-  }catch(e){}
-})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css" />
+<meta name="description" content="연간 목표 권수를 책장에 채워가는 무료 독서 챌린지. 독서리스트, 읽은 기간 달력, 친구와 진행률 공유까지 회원가입 없이 쓸 수 있어요.">
+<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/">
+<meta property="og:title" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력"><meta property="og:description" content="연간 목표 권수를 책장에 채워가는 무료 독서 챌린지. 독서리스트, 읽은 기간 달력, 친구와 진행률 공유까지 회원가입 없이 쓸 수 있어요."><meta property="og:type" content="website"><meta property="og:url" content="https://book-list-alpha-jade.vercel.app/"><meta property="og:site_name" content="책장"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#12182B"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>(function(){var t;try{t=localStorage.getItem('bookshelf.theme')}catch(e){}if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=5bf42109">
+<script>(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=(function(){try{return localStorage.getItem("bookshelf.cookieConsent")==="1"?0:1}catch(e){return 1}})();</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2557338953436433" crossorigin="anonymous"></script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://book-list-alpha-jade.vercel.app/#website",
-      "url": "https://book-list-alpha-jade.vercel.app/",
-      "name": "책장",
-      "description": "연간 목표 권수를 책장에 채워가는 무료 독서 챌린지. 독서리스트, 읽은 기간 달력, 친구와 진행률 공유까지 회원가입 없이 쓸 수 있어요.",
-      "inLanguage": "ko-KR",
-      "publisher": {
-        "@id": "https://book-list-alpha-jade.vercel.app/#org"
-      }
-    },
-    {
-      "@type": "WebApplication",
-      "@id": "https://book-list-alpha-jade.vercel.app/#app",
-      "name": "책장",
-      "url": "https://book-list-alpha-jade.vercel.app/",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web",
-      "description": "연간 목표 권수, 읽은 기간, 평점, 한줄평을 기록하고 독서 달력과 친구 진행률 공유까지 제공하는 무료 독서 기록 도구.",
-      "inLanguage": "ko-KR",
-      "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "KRW"
-      },
-      "featureList": [
-        "연간 독서 목표와 책장 시각화",
-        "독서리스트(읽는 중·완료·읽고 싶음)",
-        "읽은 기간 기록과 독서 달력",
-        "링크로 친구와 진행률 공유",
-        "코드 기반 기기 간 동기화"
-      ]
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://book-list-alpha-jade.vercel.app/#org",
-      "name": "책장",
-      "url": "https://book-list-alpha-jade.vercel.app/",
-      "logo": "https://book-list-alpha-jade.vercel.app/apple-touch-icon.png",
-      "email": "yjw2172@naver.com",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "customer support",
-        "email": "yjw2172@naver.com",
-        "availableLanguage": "ko"
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://book-list-alpha-jade.vercel.app/#website", "url": "https://book-list-alpha-jade.vercel.app/", "name": "책장", "inLanguage": "ko-KR", "publisher": {"@id": "https://book-list-alpha-jade.vercel.app/#org"}}, {"@type": "WebApplication", "name": "책장", "url": "https://book-list-alpha-jade.vercel.app/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko-KR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "featureList": ["연도별 책장과 독서 목표", "독서리스트와 쪽수 진행률", "독서 달력과 타이머", "독서 통계와 연말 결산", "링크로 친구와 진행률 공유", "파일 백업과 동기화 코드"]}, {"@type": "Organization", "@id": "https://book-list-alpha-jade.vercel.app/#org", "name": "책장", "url": "https://book-list-alpha-jade.vercel.app/", "logo": "https://book-list-alpha-jade.vercel.app/apple-touch-icon.png", "email": "yjw2172@naver.com"}]}</script>
 </head>
 <body>
-<header class="site-header">
-  <div class="site-header-inner">
-    <div class="header-top">
-      <div class="brand">
-      <a href="index.html">책장</a>
-      <span>올해의 독서 목표를 채워가는 나만의 책장</span>
-    </div>
-      <nav class="util-nav">
-        <a href="about.html" class="">소개</a>
-        <a href="contact.html" class="">문의</a>
-      </nav>
-    </div>
-    <div class="header-bottom">
-      <nav class="main-nav">
-      <a href="index.html" class="active">홈</a>
-      <a href="list.html" class="">독서리스트</a>
-      <a href="calendar.html" class="">달력</a>
-      <a href="board.html" class="">친구와 함께</a>
-      <a href="sync.html" class="">동기화</a>
-      <a href="guide.html" class="">가이드</a>
-    </nav>
-      <div class="header-tools">
-        <div class="nick-box">
-        <label>닉네임</label>
-        <input class="nick-input" placeholder="이름 입력" maxlength="14" />
-      </div>
-        <button class="theme-toggle" id="themeToggle">☀️ 라이트 모드</button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap">
-  <h1 class="page-title">올해의 독서 목표, 책장으로 채워보세요</h1>
-  <p class="page-sub">목표 권수를 정하고, 다 읽은 책을 한 칸씩 책장에 꽂아보세요.</p>
-  <div class="hero">
-    <div class="hero-top">
-      <div class="goal-line">
-        <span class="count" id="doneCount">0</span>
-        <span class="slash">/</span>
-        <span class="goal-edit">
-          <input class="goal-input" id="goalInput" type="number" min="1" value="50" title="클릭해서 목표 권수 수정" />
-          <span class="goal-edit-icon">✎</span>
-        </span>
-        <span class="goal-label">권 · <span id="yearLabel"></span>년 목표</span>
-      </div>
-      <div class="stamp" id="pctStamp">0% 완료</div>
-    </div>
-    <div class="shelf-scroll"><div class="shelf" id="shelf"></div></div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--gold)"></i>★4~5 만족</span>
-      <span><i class="dot" style="background:var(--teal)"></i>★3 보통</span>
-      <span><i class="dot" style="background:var(--lavender)"></i>★1~2 혹은 미평가</span>
-      <span><i class="dot" style="border:1px dashed var(--border);background:transparent"></i>목표까지 남은 칸</span>
-    </div>
-  </div>
-
-  <div class="ad-slot">
-  <div class="ad-label">광고</div>
-  <ins class="adsbygoogle"
-       style="display:block"
-       data-ad-client="ca-pub-2557338953436433"
-       data-ad-slot="0000000000"
-       data-ad-format="auto"
-       data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>
-
-  <p style="color:var(--text-muted);font-size:14px;line-height:1.7;">
-    책장은 연간 독서 목표를 시각적인 책장으로 채워가며 관리하는 독서 챌린지 도구예요.
-    <a href="list.html">독서리스트</a>에서 읽은 책을 기록하고, <a href="board.html">친구와 함께</a> 탭에서 진행 상황을 나눠보세요.
-    <a href="calendar.html">독서 달력</a>에서 책을 읽은 날을 한눈에 볼 수 있고, 모바일과 컴퓨터를 함께 쓴다면 <a href="sync.html">기기 동기화</a>로 기록을 옮길 수 있어요.
-    처음이라면 <a href="guide.html">독서 챌린지 가이드</a>를 먼저 읽어보는 것도 좋아요.
-  </p>
-</div>
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div>
-    <nav>
-      <a href="privacy.html">개인정보처리방침</a>
-      <a href="terms.html">이용약관</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="assets/app.js"></script>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header"><div class="site-header-inner"><div class="header-top"><div class="brand"><a href="/index.html">책장</a><span>올해의 독서 목표를 채워가는 나만의 책장</span></div><div class="util-nav"><a href="/about.html">소개</a><a href="/contact.html">문의</a><button class="theme-toggle" id="themeToggle" type="button"></button></div></div><nav class="main-nav" aria-label="주요 메뉴"><a href="/index.html" class="active" aria-current="page">홈</a><a href="/list.html">독서리스트</a><a href="/calendar.html">달력</a><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a></nav></div></header>
+<main class="wrap" id="main">
+<h1 class="page-title">올해의 독서 목표, 책장으로 채워보세요</h1>
+<p class="page-sub">목표 권수를 정하고, 다 읽은 책을 한 칸씩 책장에 꽂아보세요.</p>
+<div id="notice"></div>
+<section class="panel" id="start" hidden></section>
+<section class="hero" aria-label="나의 책장">
+<div class="hero-top"><div class="year-nav"><button type="button" id="yearPrev" aria-label="이전 해 책장">‹</button><span><span id="yearLabel"></span>년</span><button type="button" id="yearNext" aria-label="다음 해 책장">›</button></div><button class="btn ghost small" id="lookBtn" type="button">책장 꾸미기</button></div>
+<div class="hero-top"><div class="goal-line"><span class="count" id="doneCount">0</span><span class="slash">/</span><input class="goal-input" id="goalInput" type="number" inputmode="numeric" min="1" max="9999" aria-label="목표 권수 고치기"><span class="goal-label">권 목표 · <span id="pctStamp">0% 완료</span></span></div><button class="btn ghost small" id="goalHelp" type="button">목표 추천받기</button></div>
+<p class="pace" id="pace"></p>
+<a class="btn cta" id="shelfCta" href="/list.html?add=done" hidden>+ 첫 책 추가하기</a>
+<div class="shelf" id="shelf"></div>
+<div class="shelf-foot"><div class="legend"><span><i class="dot s1"></i>별 4~5</span><span><i class="dot s2"></i>별 3</span><span><i class="dot s3"></i>별 1~2</span><span><i class="dot s4"></i>평점 없음</span></div><span class="muted small" id="remainNote"></span></div>
+</section>
+<section class="panel" id="today"></section>
+<section class="panel" id="memory" hidden></section>
+<section class="panel" id="pick" hidden><h2>다음 책 고르기</h2><p class="muted">읽고 싶은 책 가운데 한 권을 골라드려요.</p><div class="filters"><button type="button" class="chip" data-mood="light">가볍게</button><button type="button" class="chip" data-mood="deep">집중해서</button><button type="button" class="chip" data-len="s">250쪽 미만</button><button type="button" class="chip" data-len="l">250쪽 이상</button></div><div class="actions"><button class="btn small" id="pickBtn" type="button">골라주세요</button></div><div id="pickOut" aria-live="polite"></div></section>
+<button class="btn ghost" id="installBtn" type="button" hidden>홈 화면에 책장 추가</button>
+<section class="sec"><h2>책장은 이렇게 써요</h2><div class="how"><div><h3>목표를 정해요</h3><p>질문 2개에 답하면 6권, 12권, 24권 가운데 맞는 목표를 추천해요. 숫자는 언제든 고칠 수 있어요.</p></div><div><h3>제목만 적어요</h3><p>읽는 중인 책은 제목만 넣어도 돼요. 쪽수를 적으면 하루에 몇 쪽씩 읽으면 되는지도 계산해요.</p></div><div><h3>다 읽으면 꽂혀요</h3><p>“다 읽었어요”를 누르면 책이 올해 책장에 꽂혀요. 연말에는 한 해를 그림 한 장으로 정리할 수 있어요.</p></div></div>
+<figure><img class="shot" src="/assets/shelf.webp" width="1680" height="836" loading="lazy" alt="목표 12권 중 11권을 읽은 예시 책장. 책등에 제목이 적혀 있고 평점에 따라 색이 달라요."><figcaption>예시로 채운 책장이에요. 책 제목은 모두 지어낸 것이에요.</figcaption></figure><div class="actions"><button class="btn ghost" type="button" data-demo>예시 책장 직접 눌러보기</button></div></section>
+<section class="sec"><h2>읽을거리</h2><ul class="posts"><li><a href="/read/goal-number.html"><b>올해 독서 목표, 몇 권이 적당할까요</b><span>남의 숫자 대신 내 지난 1년과 하루 시간을 기준으로 목표를 정하는 방법이에요.</span></a></li><li><a href="/read/reading-time.html"><b>하루 20분 읽으면 1년에 몇 권을 읽을 수 있을까요</b><span>내 독서 속도를 10분 만에 재고, 1년에 읽을 수 있는 권수를 직접 계산해보세요.</span></a></li><li><a href="/read/slump.html"><b>독서 슬럼프가 왔을 때 먼저 확인할 네 가지</b><span>책이 갑자기 읽히지 않을 때 원인을 나눠보고 그에 맞게 빠져나오는 방법이에요.</span></a></li><li><a href="/read/choose-book.html"><b>실패를 줄이는 책 고르는 법, 서점에서 10분이면 돼요</b><span>표지와 순위 대신 차례, 가운데 쪽, 첫 두 쪽을 보고 나에게 맞는 책을 고르는 순서예요.</span></a></li><li><a href="/read/remember.html"><b>읽은 내용을 자꾸 잊는다면 책을 덮고 떠올려보세요</b><span>다시 읽기보다 떠올리기가 오래 기억하는 데 도움이 된다는 연구와 실천 방법이에요.</span></a></li></ul><p><a href="/read/index.html">독서 가이드 17편 모두 보기</a></p></section>
+<section class="sec"><h2>자주 묻는 질문</h2><div class="faq-item"><h3>기록은 어디에 저장되나요?</h3><p>지금 쓰는 브라우저 안에만 저장돼요. 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 <a href="/sync.html">백업 파일</a>을 가끔 저장해두세요.</p></div><div class="faq-item"><h3>휴대폰과 컴퓨터에서 같이 쓸 수 있나요?</h3><p>자동으로 이어지지는 않아요. <a href="/sync.html">동기화</a>에서 파일이나 코드로 옮기면 두 기록이 합쳐져요.</p></div><div class="faq-item"><h3>해가 바뀌면 작년 책장은 어떻게 되나요?</h3><p>그대로 남아 있어요. 책장 위의 화살표로 지난해를 볼 수 있고, 목표도 해마다 따로 저장돼요.</p></div></section>
+</main>
+<footer class="site-footer"><div class="site-footer-inner"><div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div><nav aria-label="안내"><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></nav></div></footer>
+<nav class="bottom-nav" aria-label="빠른 메뉴"><a href="/index.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h4v14M8 20V4h4v16M13 20l-.500-13 4-1 1.500 14M3 20h18"/></svg>홈</a><a href="/list.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010"/></svg>리스트</a><a href="/list.html?add="><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>추가</a><a href="/calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>달력</a><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</summary><div class="sheet-menu"><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a></div></details></nav>
+<script src="/assets/app.js?v=5bf42109"></script><script src="/assets/home.js?v=5bf42109"></script>
 </body>
 </html>
-

@@ -1,109 +1,37 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>개인정보처리방침 — 책장</title>
-<meta name="description" content="책장의 개인정보처리방침이에요. 입력한 독서 기록은 서버로 전송되지 않고 브라우저에만 저장되며, 광고 쿠키 사용 안내와 문의 방법을 담고 있어요." />
-<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/privacy.html" />
-<meta property="og:title" content="개인정보처리방침 — 책장" />
-<meta property="og:description" content="책장의 개인정보처리방침이에요. 입력한 독서 기록은 서버로 전송되지 않고 브라우저에만 저장되며, 광고 쿠키 사용 안내와 문의 방법을 담고 있어요." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://book-list-alpha-jade.vercel.app/privacy.html" />
-
-<meta property="og:site_name" content="책장" />
-<meta property="og:locale" content="ko_KR" />
-<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#12182B" />
-<meta name="robots" content="index,follow,max-image-preview:large" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560" />
-<script>
-(function(){
-  try{
-    var t = localStorage.getItem('bookshelf.theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-  }catch(e){}
-})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2557338953436433" crossorigin="anonymous"></script>
+<meta name="description" content="책장이 다루는 정보와 저장 위치, 광고 쿠키, 삭제 방법을 안내해요.">
+<link rel="canonical" href="https://book-list-alpha-jade.vercel.app/privacy.html">
+<meta property="og:title" content="개인정보처리방침 — 책장"><meta property="og:description" content="책장이 다루는 정보와 저장 위치, 광고 쿠키, 삭제 방법을 안내해요."><meta property="og:type" content="website"><meta property="og:url" content="https://book-list-alpha-jade.vercel.app/privacy.html"><meta property="og:site_name" content="책장"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://book-list-alpha-jade.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="책장 — 독서 챌린지 · 독서리스트 · 독서 달력">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#12182B"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="naver-site-verification" content="f9156a000f1033820c10520758bf785d9a958560">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<script>(function(){var t;try{t=localStorage.getItem('bookshelf.theme')}catch(e){}if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=5bf42109">
 </head>
 <body>
-<header class="site-header">
-  <div class="site-header-inner">
-    <div class="header-top">
-      <div class="brand">
-      <a href="index.html">책장</a>
-      <span>올해의 독서 목표를 채워가는 나만의 책장</span>
-    </div>
-      <nav class="util-nav">
-        <a href="about.html" class="">소개</a>
-        <a href="contact.html" class="">문의</a>
-      </nav>
-    </div>
-    <div class="header-bottom">
-      <nav class="main-nav">
-      <a href="index.html" class="">홈</a>
-      <a href="list.html" class="">독서리스트</a>
-      <a href="calendar.html" class="">달력</a>
-      <a href="board.html" class="">친구와 함께</a>
-      <a href="sync.html" class="">동기화</a>
-      <a href="guide.html" class="">가이드</a>
-    </nav>
-      <div class="header-tools">
-        <div class="nick-box">
-        <label>닉네임</label>
-        <input class="nick-input" placeholder="이름 입력" maxlength="14" />
-      </div>
-        <button class="theme-toggle" id="themeToggle">☀️ 라이트 모드</button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap content-page">
-  <h1>개인정보처리방침</h1>
-  <p class="subtitle">최종 수정일: 2026년 9월</p>
-
-  <h2>1. 수집하는 정보</h2>
-  <p>책장은 별도의 회원가입 절차가 없으며, 입력하신 닉네임과 독서 기록(책 제목, 상태, 읽은 기간, 평점, 한줄평)은
-  서버로 전송되지 않고 사용자의 브라우저(localStorage)에만 저장됩니다. '친구와 함께' 기능에서 생성되는 공유 링크에는
-  익명 식별자, 닉네임, 목표·완료 권수만 포함되며, 이는 사용자가 직접 전송을 선택한 경우에만 다른 사람의 브라우저에 저장됩니다.</p>
-
-  <h2>2. 쿠키 및 광고</h2>
-  <p>이 사이트는 Google AdSense를 통해 광고를 게재하며, Google 및 광고 파트너는 쿠키를 사용하여 사용자의 이전
-  방문 기록을 기반으로 광고를 제공할 수 있습니다. 사용자는 Google 광고 설정 페이지에서 맞춤 광고를 비활성화할 수 있습니다.</p>
-
-  <h2>3. 제3자 서비스</h2>
-  <p>이 사이트는 Google AdSense, Google Search Console, 네이버 서치어드바이저를 사용합니다. 각 서비스의 개인정보 처리
-  방식은 해당 서비스의 정책을 따릅니다.</p>
-
-  <h2>4. 문의</h2>
-  <p>개인정보처리방침 관련 문의는 <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a>로 연락해 주세요.</p>
-
-  <div class="updated">본 방침은 사전 고지 없이 변경될 수 있습니다.</div>
-</div>
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div>
-    <nav>
-      <a href="privacy.html">개인정보처리방침</a>
-      <a href="terms.html">이용약관</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="assets/app.js"></script>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header"><div class="site-header-inner"><div class="header-top"><div class="brand"><a href="/index.html">책장</a><span>올해의 독서 목표를 채워가는 나만의 책장</span></div><div class="util-nav"><a href="/about.html">소개</a><a href="/contact.html">문의</a><button class="theme-toggle" id="themeToggle" type="button"></button></div></div><nav class="main-nav" aria-label="주요 메뉴"><a href="/index.html">홈</a><a href="/list.html">독서리스트</a><a href="/calendar.html">달력</a><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a></nav></div></header>
+<main class="wrap content-page" id="main">
+<h1>개인정보처리방침</h1><p class="subtitle">시행일: 2026년 12월 25일</p>
+<div class="summary-box"><strong>먼저 요약하면</strong><ul><li>독서 기록은 서버로 보내지 않고 이 브라우저에만 저장해요.</li><li>광고 쿠키는 거부할 수 있고, 거부해도 기능은 같아요.</li><li>기록은 언제든 직접 지울 수 있어요.</li></ul></div>
+<h2>1. 이 브라우저에 저장하는 정보</h2><p>회원가입이 없어요. 아래 내용은 브라우저 저장 공간(localStorage)에만 남고 운영자에게 전송되지 않아요.</p><ul><li>책 제목, 저자, 쪽수, 읽은 기간, 평점, 소감, 옮겨 적은 문장, 태그</li><li>닉네임, 목표 권수, 읽은 날과 시간, 책장 꾸미기 설정</li><li>익명 식별자, 받은 친구 진행률, 화면 밝기와 쿠키 선택</li></ul>
+<h2>2. 직접 내보낼 때만 나가는 정보</h2><ul><li>친구 공유 링크: 익명 식별자, 닉네임, 목표와 완료 권수, 링크를 만든 시각이 주소에 담겨요. 친구가 링크를 열면 웹 서버의 접속 기록에 주소가 남을 수 있어요.</li><li>백업 파일과 동기화 코드: 기록 전체가 담겨요. 보내는 곳은 직접 고르세요.</li><li>책 검색: 검색 버튼이 보이는 경우, 누르면 입력한 제목이 카카오 책 검색 서비스로 전달돼요. 독서 기록은 전달하지 않아요.</li></ul>
+<h2 id="cookie">3. 광고와 쿠키</h2><p>이 사이트는 Google AdSense를 사용해요. Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이 사이트나 다른 사이트의 방문 기록을 바탕으로 광고를 보여줄 수 있어요. 광고 코드는 홈과 글 페이지에만 있어요.</p><ul><li>쿠키에 동의하기 전이거나 거부한 경우에는 맞춤형이 아닌 광고만 요청해요. 이때도 광고 표시와 부정 사용 방지에 필요한 쿠키는 쓰일 수 있어요.</li><li><a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있어요.</li><li><a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">Google이 파트너 사이트의 정보를 사용하는 방법</a>에서 자세한 내용을 볼 수 있어요.</li></ul><p><button class="btn ghost small" id="cookieReset" type="button">쿠키 선택 다시 하기</button></p>
+<h2>4. 함께 쓰는 서비스</h2><ul><li>Vercel: 사이트를 올려둔 곳이에요. 접속할 때 IP 주소, 브라우저 종류 같은 접속 기록이 처리될 수 있어요.</li><li>Google Fonts: 글꼴을 불러올 때 IP 주소가 Google에 전달돼요.</li><li>Google Search Console, 네이버 서치어드바이저: 검색 노출을 확인하는 데 써요. 이용자의 독서 기록과는 관계없어요.</li></ul>
+<h2>5. 기록을 지우는 방법</h2><p><a href="/sync.html">동기화</a> 화면 아래의 “모두 지우기”를 누르거나, 브라우저 설정에서 이 사이트의 데이터를 삭제하세요. 지운 기록은 운영자도 되살릴 수 없어요.</p>
+<h2>6. 문의 메일</h2><p>메일로 문의하시면 답변을 위해 메일 주소와 내용을 확인해요. 삭제를 원하시면 말씀해주세요.</p>
+<h2>7. 바뀔 때와 문의</h2><p>방침이 바뀌면 이 페이지의 시행일을 고쳐 알려요. 개인정보 관련 문의는 <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a>로 보내주세요.</p>
+</main>
+<footer class="site-footer"><div class="site-footer-inner"><div>&copy; 책장. 문의: <a href="mailto:yjw2172@naver.com">yjw2172@naver.com</a></div><nav aria-label="안내"><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></nav></div></footer>
+<nav class="bottom-nav" aria-label="빠른 메뉴"><a href="/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h4v14M8 20V4h4v16M13 20l-.500-13 4-1 1.500 14M3 20h18"/></svg>홈</a><a href="/list.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010"/></svg>리스트</a><a href="/list.html?add="><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>추가</a><a href="/calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>달력</a><details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</summary><div class="sheet-menu"><a href="/stats.html">통계</a><a href="/board.html">친구와 함께</a><a href="/sync.html">동기화</a><a href="/read/index.html">가이드</a><a href="/about.html">소개</a><a href="/contact.html">문의</a></div></details></nav>
+<script src="/assets/app.js?v=5bf42109"></script>
 </body>
 </html>
-
